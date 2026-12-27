@@ -22,6 +22,14 @@ vim.opt.wildignore:append({
   "**/.venv/**",
 })
 
+--- autimatically run copen after grep search
+vim.api.nvim_create_autocmd("QuickFixCmdPost", {
+  pattern = { "grep", "grepadd" },
+  callback = function()
+    vim.cmd("copen")
+  end,
+})
+
 --- theme setup
 vim.cmd("colorscheme retrobox")
 
@@ -45,7 +53,14 @@ vim.lsp.config('clangd', {
 vim.lsp.enable('clangd', {})
 
 -- disable by default
+-- call "lsp enable clangd" to enable
 vim.lsp.enable('clangd', false)
+
+--- aliases
+-- grep alias
+vim.api.nvim_create_user_command("G", function(opts)
+  vim.cmd("silent grep! " .. opts.args)
+end, { nargs = "+", complete = "file" })
 
 --- keymaps
 vim.keymap.set("i", "<C-Space>", "<C-x><C-o>")
